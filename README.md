@@ -44,5 +44,6 @@ the result. The event's `client_payload` carries the release `tag` and the
 `mcp-commands`).
 
 The `test-formula` workflow runs `brew test` and `brew audit` for every
-formula on each push and pull request, and verifies that each release URL
-matches its checksum.
+formula on Linux for each push and pull request, and verifies that each
+release URL matches its checksum. Manual runs test on macOS too;
+`bump-formula` starts one after each bump.

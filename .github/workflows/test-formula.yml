@@ -1,11 +1,13 @@
 name: test-formula
 
-# Self-test on every push/PR, for each formula in the tap. The `test` job
-# runs the formula's own `test` block and audits it, natively on Linux
-# (amd64) and macOS (arm64). The other platform branches cannot run
-# natively on current GitHub runners, so the `checksums` job verifies that
-# every release URL exists and matches its checksum instead.
-on: [push, pull_request]
+# Self-test for each formula in the tap. The `test` job runs the formula's
+# own `test` block and audits it natively: on Linux (amd64) for every
+# push/PR, and on macOS (arm64) too for manual runs, which bump-formula
+# starts after each bump (macOS runners can queue for a long time). The
+# other platform branches cannot run natively on current GitHub runners, so
+# the `checksums` job verifies that every release URL exists and matches its
+# checksum instead.
+on: [push, pull_request, workflow_dispatch]
 
 permissions:
   contents: read
@@ -15,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: ${{ github.event_name == 'workflow_dispatch' && fromJSON('["ubuntu-latest", "macos-latest"]') || fromJSON('["ubuntu-latest"]') }}
         formula: [mcp-commands, shizo, question-desk]
     runs-on: ${{ matrix.os }}
     env:

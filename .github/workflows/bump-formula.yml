@@ -10,9 +10,11 @@ on:
     types: [release-bumped]
 
 # The job's own GITHUB_TOKEN commits and pushes; it needs contents: write
-# (read is the default and would fail on the push).
+# (read is the default and would fail on the push). Its push starts no other
+# workflow, so it dispatches test-formula itself, which needs actions: write.
 permissions:
   contents: write
+  actions: write
 
 jobs:
   bump:
@@ -130,3 +132,10 @@ jobs:
           git add "$F"
           git commit -m "${NAME} ${VER}"
           git push
+
+      # Pushes made with GITHUB_TOKEN do not trigger workflows, but a
+      # workflow_dispatch does; a manual run also tests on macOS.
+      - name: Test bumped formula
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run test-formula.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME"
