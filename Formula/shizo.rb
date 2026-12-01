@@ -4,17 +4,17 @@ class Shizo < Formula
   # Only the platforms with a release archive are supported; on anything
   # else the formula has no url and brew fails loudly at install time.
   if OS.mac? && Hardware::CPU.intel?
-    url "https://github.com/MKuckert/shizo/releases/download/v0.4/shizo_0.4_darwin_amd64.tar.gz"
-    sha256 "14e28a85715dbdec626bfa4d69c4a8b2507418ae2ccc2b0274f28ddf2c2fc84a"
+    url "https://github.com/MKuckert/shizo/releases/download/v0.6/shizo_0.6_darwin_amd64.tar.gz"
+    sha256 "1b98f21478fb1811516ba45ddb9fc5d3f822dd6e74999d095f77a54fac1073ca"
   elsif OS.mac? && Hardware::CPU.arm?
-    url "https://github.com/MKuckert/shizo/releases/download/v0.4/shizo_0.4_darwin_arm64.tar.gz"
-    sha256 "655c1c413f102c94497e907738c6d44959465f539b9398ab7f13b90c5d89ca33"
+    url "https://github.com/MKuckert/shizo/releases/download/v0.6/shizo_0.6_darwin_arm64.tar.gz"
+    sha256 "0657a7c1e462b0a1b93bfe6466ba8137a5fc455223e2db2acbf4b9c405fd4257"
   elsif OS.linux? && Hardware::CPU.intel?
-    url "https://github.com/MKuckert/shizo/releases/download/v0.4/shizo_0.4_linux_amd64.tar.gz"
-    sha256 "c6c8a5efa3bd948c3533336c051aa6a41bdaadd2075d0af7b064d311918b7454"
+    url "https://github.com/MKuckert/shizo/releases/download/v0.6/shizo_0.6_linux_amd64.tar.gz"
+    sha256 "3c976e35ce64919b1ab915e321b73dbe6c04475ae56d48a9d9feae9954a16ba1"
   elsif OS.linux? && Hardware::CPU.arm?
-    url "https://github.com/MKuckert/shizo/releases/download/v0.4/shizo_0.4_linux_arm64.tar.gz"
-    sha256 "3c507ffa12d7b5a9e90881354524dff5e7d08bfb93941e386c50f3724b0b7128"
+    url "https://github.com/MKuckert/shizo/releases/download/v0.6/shizo_0.6_linux_arm64.tar.gz"
+    sha256 "681f34d45433aa536b4f73fa36f0c3cb51799d5d8c4e9dfd3260aea0cfdd90a6"
   end
   license "MIT"
 
@@ -27,7 +27,10 @@ class Shizo < Formula
 
   def install
     # shizo.sh locates the binary next to itself, so both live in bin.
+    # The release archive ships shizo.sh without the exec bit; the hook
+    # command is invoked directly, so restore it.
     bin.install "shizo", "shizo.sh"
+    (bin/"shizo.sh").chmod 0755
     # Starter rules, example sandbox profile, editor grammar, pi extension.
     pkgshare.install "conf"
   end
@@ -50,6 +53,7 @@ class Shizo < Formula
   test do
     assert_match "shizo", shell_output("#{bin}/shizo --version")
     assert_path_exists bin/"shizo.sh"
+    assert_predicate bin/"shizo.sh", :executable?
     assert_path_exists pkgshare/"conf/global-rules.starter"
   end
 end
