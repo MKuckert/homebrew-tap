@@ -1,9 +1,10 @@
 name: bump-formula
 
-# Triggered from the release workflow of MKuckert/mcp-commands or
-# MKuckert/shizo after a successful GoReleaser release. The dispatch
-# carries the tag (e.g. "v0.9.0") and the formula name ("mcp-commands" or
-# "shizo"; defaults to "mcp-commands") in client_payload.
+# Triggered from the release workflow of MKuckert/mcp-commands,
+# MKuckert/shizo (both GoReleaser) or MKuckert/question_desk (cargo) after a
+# successful release. The dispatch carries the tag (e.g. "v0.9.0") and the
+# formula name ("mcp-commands", "shizo" or "question-desk"; defaults to
+# "mcp-commands") in client_payload.
 on:
   repository_dispatch:
     types: [release-bumped]
@@ -27,43 +28,68 @@ jobs:
         run: |
           set -euo pipefail
 
-          # The dispatched tag is $GITHUB_REF_NAME (v0.9.0); GoReleaser's
-          # {{ .Version }} is bare, so filenames/URLs use the version
-          # without the leading v.
+          # The dispatched tag is $GITHUB_REF_NAME (v0.9.0).
           VER="${TAG#v}"
-          case "$NAME" in
-            mcp-commands|shizo) ;;
-            *) echo "unknown formula: ${NAME}" >&2; exit 1 ;;
-          esac
-          BASE="https://github.com/MKuckert/${NAME}/releases/download/v${VER}"
           F="Formula/${NAME}.rb"
 
-          curl -fsSL -o checksums.txt "${BASE}/checksums.txt"
+          case "$NAME" in
+            mcp-commands|shizo)
+              # GoReleaser's {{ .Version }} is bare, so filenames/URLs use
+              # the version without the leading v.
+              BASE="https://github.com/MKuckert/${NAME}/releases/download/v${VER}"
+              curl -fsSL -o checksums.txt "${BASE}/checksums.txt"
 
-          # Drop the one-time seed version line + its comment (present only
-          # in the v0.8.3 seed; no-ops in steady state, where the URL
-          # carries the version). Then rewrite every platform archive url
-          # from the tag and the sha256 that follows it from checksums.txt,
-          # keeping each line's indentation. A platform without a checksum
-          # fails the bump.
-          awk -v base="$BASE" -v ver="$VER" -v name="$NAME" '
-            NR == FNR { sums[$2] = $1; next }
-            /^  # One-time seed/ { next }
-            /^  version "[^"]*"[[:space:]]*$/ { next }
-            /^[[:space:]]*url .*_(darwin|linux)_(arm64|amd64)\.tar\.gz/ {
-              match($0, /(darwin|linux)_(arm64|amd64)/)
-              plat = substr($0, RSTART, RLENGTH)
-              match($0, /^[[:space:]]*/)
-              indent = substr($0, 1, RLENGTH)
-              file = name "_" ver "_" plat ".tar.gz"
-              sum = sums[file]
-              if (sum == "") { print "missing checksum for " file > "/dev/stderr"; exit 1 }
-              printf "%surl \"%s/%s\"\n", indent, base, file
-              next
-            }
-            /^[[:space:]]*sha256 "/ { gsub(/"[0-9a-f]+"/, "\"" sum "\""); print; next }
-            { print }
-          ' checksums.txt "$F" > "$F.new" && mv "$F.new" "$F"
+              # Drop the one-time seed version line + its comment (present
+              # only in the v0.8.3 seed; no-ops in steady state, where the
+              # URL carries the version). Then rewrite every platform
+              # archive url from the tag and the sha256 that follows it from
+              # checksums.txt, keeping each line's indentation. A platform
+              # without a checksum fails the bump.
+              awk -v base="$BASE" -v ver="$VER" -v name="$NAME" '
+                NR == FNR { sums[$2] = $1; next }
+                /^  # One-time seed/ { next }
+                /^  version "[^"]*"[[:space:]]*$/ { next }
+                /^[[:space:]]*url .*_(darwin|linux)_(arm64|amd64)\.tar\.gz/ {
+                  match($0, /(darwin|linux)_(arm64|amd64)/)
+                  plat = substr($0, RSTART, RLENGTH)
+                  match($0, /^[[:space:]]*/)
+                  indent = substr($0, 1, RLENGTH)
+                  file = name "_" ver "_" plat ".tar.gz"
+                  sum = sums[file]
+                  if (sum == "") { print "missing checksum for " file > "/dev/stderr"; exit 1 }
+                  printf "%surl \"%s/%s\"\n", indent, base, file
+                  next
+                }
+                /^[[:space:]]*sha256 "/ { gsub(/"[0-9a-f]+"/, "\"" sum "\""); print; next }
+                { print }
+              ' checksums.txt "$F" > "$F.new" && mv "$F.new" "$F"
+              ;;
+            question-desk)
+              # Built by the cargo release workflow of MKuckert/question_desk:
+              # archives are question-desk-v<ver>-<rust target>.tar.gz and
+              # their checksums are in SHA256SUMS. Same rewrite as above.
+              BASE="https://github.com/MKuckert/question_desk/releases/download/v${VER}"
+              curl -fsSL -o checksums.txt "${BASE}/SHA256SUMS"
+
+              awk -v base="$BASE" -v ver="$VER" -v name="$NAME" '
+                NR == FNR { sums[$2] = $1; next }
+                /^[[:space:]]*url .*-(x86_64|aarch64)-[a-z0-9_-]+\.tar\.gz/ {
+                  match($0, /-(x86_64|aarch64)-[a-z0-9_-]+\.tar\.gz/)
+                  triple = substr($0, RSTART + 1, RLENGTH - 8)
+                  match($0, /^[[:space:]]*/)
+                  indent = substr($0, 1, RLENGTH)
+                  file = name "-v" ver "-" triple ".tar.gz"
+                  sum = sums[file]
+                  if (sum == "") { print "missing checksum for " file > "/dev/stderr"; exit 1 }
+                  printf "%surl \"%s/%s\"\n", indent, base, file
+                  next
+                }
+                /^[[:space:]]*sha256 "/ { gsub(/"[0-9a-f]+"/, "\"" sum "\""); print; next }
+                { print }
+              ' checksums.txt "$F" > "$F.new" && mv "$F.new" "$F"
+              ;;
+            *) echo "unknown formula: ${NAME}" >&2; exit 1 ;;
+          esac
 
           # Idempotent: re-dispatch on an unchanged version makes no changes;
           # check before the audit so no-op dispatches skip it.
