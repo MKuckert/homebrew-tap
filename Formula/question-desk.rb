@@ -41,9 +41,7 @@ class QuestionDesk < Formula
   end
 
   test do
-    # The binary has no CLI flags and opens a window on start, which CI
-    # runners cannot do; check that the right binary landed instead.
-    assert_predicate bin/"question-desk", :executable?
-    assert_match "ask_user_question", File.binread(bin/"question-desk")
+    # --version answers without opening the window, so it runs headless.
+    assert_equal "question-desk #{version}", shell_output("#{bin}/question-desk --version").strip
   end
 end
