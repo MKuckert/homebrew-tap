@@ -16,6 +16,13 @@ permissions:
   contents: write
   actions: write
 
+# Bumps run one after another: two at once (two releases, or a re-dispatch)
+# would both commit on the same main and the second push would be rejected.
+# Queued, the second one checks out the first one's commit instead.
+concurrency:
+  group: bump-formula
+  cancel-in-progress: false
+
 jobs:
   bump:
     runs-on: ubuntu-latest
