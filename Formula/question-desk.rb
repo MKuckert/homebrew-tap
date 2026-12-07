@@ -4,14 +4,14 @@ class QuestionDesk < Formula
   # Only the platforms with a release archive are supported; on anything
   # else the formula has no url and brew fails loudly at install time.
   if OS.mac? && Hardware::CPU.intel?
-    url "https://github.com/MKuckert/question_desk/releases/download/v0.3.0/question-desk-v0.3.0-x86_64-apple-darwin.tar.gz"
-    sha256 "d53ea7233765460d21bead0f7a9cbbba2f959e208c87192402731e5c82417e82"
+    url "https://github.com/MKuckert/question_desk/releases/download/v0.4.0/question-desk-v0.4.0-x86_64-apple-darwin.tar.gz"
+    sha256 "816c3726f94b430e66dcb338bfc34464da93009b2a2cbfbba2f0662c18aca03f"
   elsif OS.mac? && Hardware::CPU.arm?
-    url "https://github.com/MKuckert/question_desk/releases/download/v0.3.0/question-desk-v0.3.0-aarch64-apple-darwin.tar.gz"
-    sha256 "f23bd5be29207c3af8ee025af09393a8d44ae7210aee0239ffc72ec018a28f3e"
+    url "https://github.com/MKuckert/question_desk/releases/download/v0.4.0/question-desk-v0.4.0-aarch64-apple-darwin.tar.gz"
+    sha256 "a897868c015fbfcb2edb3b94ca18cf255997c11bd7618087e6ffae993887b76a"
   elsif OS.linux? && Hardware::CPU.intel?
-    url "https://github.com/MKuckert/question_desk/releases/download/v0.3.0/question-desk-v0.3.0-x86_64-unknown-linux-gnu.tar.gz"
-    sha256 "e6b24203533a2b00a9aedc80580548e336b58a576f3ddc8a21d093f3e8d8799b"
+    url "https://github.com/MKuckert/question_desk/releases/download/v0.4.0/question-desk-v0.4.0-x86_64-unknown-linux-gnu.tar.gz"
+    sha256 "8f996a3f9bc5cfaca61fb19b66b76d14aee99337c2cfe6da9ba89ad5b1c97a32"
   end
   license "MIT"
 
