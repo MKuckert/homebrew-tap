@@ -4,17 +4,17 @@ class Shizo < Formula
   # Only the platforms with a release archive are supported; on anything
   # else the formula has no url and brew fails loudly at install time.
   if OS.mac? && Hardware::CPU.intel?
-    url "https://github.com/MKuckert/shizo/releases/download/v0.8/shizo_0.8_darwin_amd64.tar.gz"
-    sha256 "bc0afd567426edad3c227cd60cd60d09562fe81982916a2ab46df54abec3b402"
+    url "https://github.com/MKuckert/shizo/releases/download/v0.9/shizo_0.9_darwin_amd64.tar.gz"
+    sha256 "e6a37693ed8c1c3f9f5ca29c0269fc99c927765dc63cda699c5dd148907980b0"
   elsif OS.mac? && Hardware::CPU.arm?
-    url "https://github.com/MKuckert/shizo/releases/download/v0.8/shizo_0.8_darwin_arm64.tar.gz"
-    sha256 "4867fb5de62aa972170a0869f138e07537e50519837c136650d770be637ecfab"
+    url "https://github.com/MKuckert/shizo/releases/download/v0.9/shizo_0.9_darwin_arm64.tar.gz"
+    sha256 "328b5c7c6fd2c8fdb43f0ccb54cb983c689036cf09fd5dd4665a3ab5296c9f2f"
   elsif OS.linux? && Hardware::CPU.intel?
-    url "https://github.com/MKuckert/shizo/releases/download/v0.8/shizo_0.8_linux_amd64.tar.gz"
-    sha256 "3d78518e211edfe9de651b91fb368a9e608d9fa0457bb93029593f7776c09f35"
+    url "https://github.com/MKuckert/shizo/releases/download/v0.9/shizo_0.9_linux_amd64.tar.gz"
+    sha256 "f02cf97c92e6c702b8c08dc9a95c5929b74a2bea838d4bb5911910392218de4e"
   elsif OS.linux? && Hardware::CPU.arm?
-    url "https://github.com/MKuckert/shizo/releases/download/v0.8/shizo_0.8_linux_arm64.tar.gz"
-    sha256 "c4704a590fd1fe5cbd336f4373f9aa1b8c5ac85b63bdf3028cb763819c95d0df"
+    url "https://github.com/MKuckert/shizo/releases/download/v0.9/shizo_0.9_linux_arm64.tar.gz"
+    sha256 "2dc09dbadc199dcd031c032ba25fe07bede4d1945f914cd98805c3d23e31a5e9"
   end
   license "MIT"
 
