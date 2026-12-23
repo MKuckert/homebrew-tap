@@ -4,14 +4,14 @@ class McpCommands < Formula
   # Only the platforms with a release archive are supported; on anything
   # else the formula has no url and brew fails loudly at install time.
   if OS.mac? && Hardware::CPU.intel?
-    url "https://github.com/MKuckert/mcp-commands/releases/download/v0.13.0/mcp-commands_0.13.0_darwin_amd64.tar.gz"
-    sha256 "7ad9efd23d32169f9eb184030030f7fcbbcc8e0ce908d62468b53bda8c60d1ff"
+    url "https://github.com/MKuckert/mcp-commands/releases/download/v0.14.0/mcp-commands_0.14.0_darwin_amd64.tar.gz"
+    sha256 "21e1bcf6683ecea05ee5173fc2cd37766c92777af2aba19c5df39c0fd956a362"
   elsif OS.mac? && Hardware::CPU.arm?
-    url "https://github.com/MKuckert/mcp-commands/releases/download/v0.13.0/mcp-commands_0.13.0_darwin_arm64.tar.gz"
-    sha256 "6a6c83abb40a14e1cbfede4a8bcf6c58dde8e9a500ac6bbc7ab46e015c7f1e7e"
+    url "https://github.com/MKuckert/mcp-commands/releases/download/v0.14.0/mcp-commands_0.14.0_darwin_arm64.tar.gz"
+    sha256 "b0e1f361d43ed4ef0779b2d3f66da2d1314e5e50a4431196fc3d8eebf8205dcd"
   elsif OS.linux? && Hardware::CPU.intel?
-    url "https://github.com/MKuckert/mcp-commands/releases/download/v0.13.0/mcp-commands_0.13.0_linux_amd64.tar.gz"
-    sha256 "a9a1c70ae007e2bada08d93cd9700a379d26728f5c254030a12aecad1ab48a78"
+    url "https://github.com/MKuckert/mcp-commands/releases/download/v0.14.0/mcp-commands_0.14.0_linux_amd64.tar.gz"
+    sha256 "4a6f2e7e8676763bb6502f42a45fdaa1a12707ed408ec97e891bdb1ded19a0f3"
   end
   license "MIT"
 
